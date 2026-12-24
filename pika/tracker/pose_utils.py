@@ -8,17 +8,12 @@ def xyzQuaternion2matrix(x, y, z, qx, qy, qz, qw):
     """
     # Create rotation matrix
     rot_matrix = np.array([
-        [1 - 2*qy*qy - 2*qz*qz, 2*qx*qy - 2*qz*qw, 2*qx*qz + 2*qy*qw, 0],
-        [2*qx*qy + 2*qz*qw, 1 - 2*qx*qx - 2*qz*qz, 2*qy*qz - 2*qx*qw, 0],
-        [2*qx*qz - 2*qy*qw, 2*qy*qz + 2*qx*qw, 1 - 2*qx*qx - 2*qy*qy, 0],
+        [1 - 2*qy*qy - 2*qz*qz, 2*qx*qy - 2*qz*qw, 2*qx*qz + 2*qy*qw, x],
+        [2*qx*qy + 2*qz*qw, 1 - 2*qx*qx - 2*qz*qz, 2*qy*qz - 2*qx*qw, y],
+        [2*qx*qz - 2*qy*qw, 2*qy*qz + 2*qx*qw, 1 - 2*qx*qx - 2*qy*qy, z],
         [0, 0, 0, 1]
     ])
-    
-    # Set translation part
-    rot_matrix[0, 3] = x
-    rot_matrix[1, 3] = y
-    rot_matrix[2, 3] = z
-    
+
     return rot_matrix
 
 # Helper function: convert xyz position and rpy angles to a 4x4 transformation matrix
