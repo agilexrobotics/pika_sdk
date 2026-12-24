@@ -180,20 +180,21 @@ class SerialComm:
                     # Append read data to buffer
                     self.buffer += data.decode('utf-8', errors='ignore')
                     
-                    # Find complete JSON objects
-                    json_data = self._find_json()
-                    if json_data:
-                        # If callback is set, invoke it
+                    # One read can contain several frames and a partial tail.
+                    while self.buffer and not self.stop_thread:
+                        before = len(self.buffer)
+                        json_data = self._find_json()
+                        if len(self.buffer) == before:
+                            # No complete frame. Keep a bounded tail for the next read.
+                            if len(self.buffer) > 2000:
+                                self.buffer = ""
+                            break
+                        if not json_data:
+                            continue
                         if self.callback:
                             self.callback(json_data)
-                        
-                        # Update latest data
                         with self.data_lock:
                             self.latest_data = json_data
-                    # Clear buffer if data length exceeds 2000 bytes
-                    else:
-                        if len(self.buffer) > 2000:
-                            self.buffer = ""
                 
                 # Brief sleep to avoid high CPU usage
                 time.sleep(0.001)
@@ -237,9 +238,8 @@ class SerialComm:
             
             # If no complete JSON object found, keep buffer
             return None
-        except json.JSONDecodeError as e:
-            # logger.error(f"JSON parse error: {e}")
-            self.buffer = ""  # Skip erroneous start position
+        except json.JSONDecodeError:
+            # The malformed frame was already consumed. Keep any following frames.
             return None
         except Exception as e:
             logger.error(f"Communication JSON exception: {e}")
