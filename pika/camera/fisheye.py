@@ -115,6 +115,12 @@ class FisheyeCamera:
         if self.reading_thread and self.reading_thread.is_alive():
             self.reading_thread.join(timeout=1.0)
             logger.info("Reading thread stopped")
+        self._clear_frame()
+
+    def _clear_frame(self):
+        with self.last_image_lock:
+            self.last_image_flag = False
+            self.last_image = None
     
     def _reading_thread_func(self):
         
@@ -129,6 +135,8 @@ class FisheyeCamera:
                     break
                 
                 with self.last_image_lock:
+                    if self.stop_thread:
+                        break
                     self.last_image_flag = True
                     self.last_image = frame
                 
@@ -138,10 +146,12 @@ class FisheyeCamera:
                 logger.error(f"Exception getting image: {e}")
                 break
         
+        self._clear_frame()
         logger.info("Fisheye camera high-frequency reading thread stopped")
         
     def get_frame(self):
-        return self.last_image_flag, self.last_image
+        with self.last_image_lock:
+            return self.last_image_flag, self.last_image
     
     def get_camera_info(self):
         """
