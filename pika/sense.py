@@ -247,18 +247,26 @@ class Sense:
         Get fisheye camera object
         
         Returns:
-            FisheyeCamera: Fisheye camera object
+            FisheyeCamera: Connected camera, or None if initialization fails
         """
         if not self.is_connected:
             logger.warning("Device not connected, unable to get fisheye camera")
             return None
         
         # Lazy import to avoid circular imports
-        if self._fisheye_camera is None:
+        if self._fisheye_camera is None or not self._fisheye_camera.is_connected:
             try:
                 from .camera.fisheye import FisheyeCamera
-                self._fisheye_camera = FisheyeCamera(self.camera_width,self.camera_height,self.camera_fps,self.fisheye_camera_index,self.fisheye_thread_fps)
-                self._fisheye_camera.connect()
+                camera = FisheyeCamera(
+                    self.camera_width,
+                    self.camera_height,
+                    self.camera_fps,
+                    self.fisheye_camera_index,
+                    self.fisheye_thread_fps
+                )
+                if not camera.connect():
+                    return None
+                self._fisheye_camera = camera
             except Exception as e:
                 logger.error(f"Failed to initialize fisheye camera: {e}")
                 return None
@@ -270,18 +278,25 @@ class Sense:
         Get RealSense camera object
         
         Returns:
-            RealSenseCamera: RealSense camera object
+            RealSenseCamera: Connected camera, or None if initialization fails
         """
         if not self.is_connected:
             logger.warning("Device not connected, unable to get RealSense camera")
             return None
         
         # Lazy import to avoid circular imports
-        if self._realsense_camera is None:
+        if self._realsense_camera is None or not self._realsense_camera.is_connected:
             try:
                 from .camera.realsense import RealSenseCamera
-                self._realsense_camera = RealSenseCamera(self.camera_width,self.camera_height,self.camera_fps,self.realsense_serial_number)
-                self._realsense_camera.connect()
+                camera = RealSenseCamera(
+                    self.camera_width,
+                    self.camera_height,
+                    self.camera_fps,
+                    self.realsense_serial_number
+                )
+                if not camera.connect():
+                    return None
+                self._realsense_camera = camera
             except Exception as e:
                 logger.error(f"Failed to initialize RealSense camera: {e}")
                 return None
