@@ -56,7 +56,8 @@ class RealSenseCamera:
             self.config = self.rs.config()
             
             # Configure streams
-            self.config.enable_device(self.serial_number)
+            if self.serial_number is not None:
+                self.config.enable_device(self.serial_number)
             self.config.enable_stream(self.rs.stream.depth, self.camera_width, self.camera_height, self.rs.format.z16, self.camera_fps)
             self.config.enable_stream(self.rs.stream.color, self.camera_width, self.camera_height, self.rs.format.bgr8, self.camera_fps)
             
